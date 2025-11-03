@@ -19,6 +19,7 @@ import java.util.List;
 public class BlockchainService {
 
 
+    private List<Block> blocks = new ArrayList<>();
     private final Blockchain blockchain;
     private List<Transaction> pendingTransaction = new ArrayList<>();
     private final int blockSizeLimit = 3;
@@ -44,13 +45,45 @@ public class BlockchainService {
         Block newBlock = new Block();
         newBlock.setIndex(previusBlock.getIndex() + 1);
         newBlock.setPreviousHash(previusBlock.getHash());
-        newBlock.setTransactions(pendingTransaction);
+        newBlock.setTransactions(new ArrayList<>(pendingTransaction));
         newBlock.setTimestamp(System.currentTimeMillis());
         newBlock.setHash(calculateHash(newBlock));
 
+        //adicionar o novo bloco a uma arrayList
+        blocks.add(newBlock);
+
         blockchain.getChain().add(newBlock);
-        log.info("Block created with translations: {}", newBlock.getTransactions());
+        log.info("Block created with transactions: {}. Its hash is: {}", newBlock.getTransactions(), newBlock.getHash());
+        showBlocks(blocks);
         pendingTransaction.clear();
+    }
+
+    public List<Block> getAllBlocks(){
+     return blocks;
+    }
+
+    /**
+     * VISUALIZAÇÃO LEGÍVEL
+     * Este método visa permitir uma visualização mais legível dos blocos criados, porém, via terminal
+     *
+     * @param blockList A lista de blocos criados
+     */
+
+    private void showBlocks(List<Block> blockList){
+
+        System.out.println("LISTA DE BLOCOS: ");
+        for(Block b : blockList) {
+           // System.out.println("\nPARÂMETROS: " + b.toString() + "\n\n");
+
+            System.out.println("\n\t BLOCO: " +
+                    "\n|ÍNDICE: " + b.getIndex() +
+                    "\n|HASH ANTERIOR: " + b.getPreviousHash() +
+                    "\n|HASH GERADO: " + b.getHash() +
+                    "\n|TIMESTAMP: " + b.getTimestamp() +
+                    "\n|TRANSAÇÕES: " + b.getTransactions().toString() +
+                    "\n");
+        }
+
     }
 
     private String calculateHash(Block newBlock) {
